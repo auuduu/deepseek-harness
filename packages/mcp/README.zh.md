@@ -7,3 +7,4 @@
 | 包 | 职责 |
 |---|---|
 | [`mcp-client/`](mcp-client/README.md) | MCP 客户端桥接，将外部服务器工具注册到 `ctx.tools` |
+| [`timem-memory/`](timem-memory/README.md) | TiMEM 长期记忆集成：凭证走 `ctx.credentials` 的 MCP 桥与内置记忆 skill |
