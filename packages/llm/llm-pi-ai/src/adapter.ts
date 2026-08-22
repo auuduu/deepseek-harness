@@ -385,7 +385,18 @@ export class PiAiAdapter extends LlmAdapter {
             exhausted = true
             return
           }
-          yield result.value
+          // pi-ai ≥0.84 delivers a pre-aborted caller signal as an `error`
+          // event (stopReason "error", message = abort reason) instead of
+          // throwing; the caller's signal stays the authority for the outcome.
+          const chunk = result.value
+          if (chunk.type === 'finish' && chunk.reason.kind === 'error' && options.signal?.aborted) {
+            yield {
+              ...chunk,
+              reason: { kind: 'aborted', failure: { message: 'pi-ai request aborted by caller', code: 'ABORTED' } },
+            }
+            continue
+          }
+          yield chunk
         }
       } finally {
         if (!exhausted) {

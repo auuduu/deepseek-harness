@@ -104,6 +104,15 @@ export function mapStopReason(message: AssistantMessage, contextWindow?: number)
       return { kind: 'stop' }
     case 'length': return { kind: 'max-tokens' }
     case 'toolUse': return { kind: 'tool-calls' }
+    // pi-ai 0.84 deferred tool loading: the turn ended with deferred tool
+    // calls pending execution, the same family as `toolUse`.
+    case 'deferred': return { kind: 'tool-calls' }
+    // `pending` is pi-ai's non-terminal marker; a terminal event carrying it
+    // means the stream layer lost the finish reason, which is a stream error.
+    case 'pending': return {
+      kind: 'error',
+      failure: { message: `model "${message.model}" ended with stopReason "pending"`, code: 'PI_AI_ERROR' },
+    }
     case 'aborted': return {
       kind: 'aborted',
       failure: { message: message.errorMessage ?? 'pi-ai stream aborted', code: 'ABORTED' },
